@@ -177,6 +177,10 @@ Usage Examples
 
 ### 5) Clear disconnected or never connected agents
 
+Parallel calls (several jobs at the same time) can make the manager API answer with a timeout (500, error 3021); the
+task tries again: `wazuh_client_clear_agents_retries` (default `6`), `wazuh_client_clear_agents_delay` (seconds, default
+`10`), `wazuh_client_clear_agents_timeout` (seconds per request, default `60`).
+
 ```yaml
 - name: Remove stale Wazuh agents
   hosts: localhost
