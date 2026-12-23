@@ -13,7 +13,13 @@
     validate_certs: false
     headers:
       Authorization: "Bearer {{ wazuh_client_manager_access_token }}"
-    status_code: 200
+    status_code: [200, 404]
+    timeout: "{{ wazuh_client_clear_agents_timeout | default(60) }}"
   register: wazuh_delete_response
   changed_when: wazuh_delete_response.status == 200
   failed_when: wazuh_delete_response.status not in [200, 404]
+  # Several jobs that clear agents at the same time make the manager API answer with a timeout (500, error 3021):
+  # try again after a while
+  until: wazuh_delete_response.status in [200, 404]
+  retries: "{{ wazuh_client_clear_agents_retries | default(6) }}"
+  delay: "{{ wazuh_client_clear_agents_delay | default(10) }}"
